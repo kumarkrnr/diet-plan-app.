@@ -1,4 +1,4 @@
-const CACHE_NAME = 'diet-plan-v3';
+const CACHE_NAME = 'diet-plan-v4';
 const urlsToCache = [
   './',
   './index.html',
