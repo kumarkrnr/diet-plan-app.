@@ -1,0 +1,16 @@
+{
+  "name": "Diet Plan Builder",
+  "short_name": "Diet Plan",
+  "description": "Personalized Diet Plan Builder Application",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#f4f1ec",
+  "theme_color": "#0f5548",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml"
+    }
+  ]
+}

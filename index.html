@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diet Plan Builder</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f5548">
+<link rel="apple-touch-icon" href="icon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Lora:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --teal:#0f5548;--teal2:#1a7a6a;--teal3:#3ca08e;--teal-pale:#d4ede9;
+  --orange:#d97706;--opale:#fef3dc;
+  --green:#166534;--gpale:#dcfce7;
+  --blue:#1e40af;--bpale:#dbeafe;
+  --purple:#6b21a8;--ppale:#f3e8ff;
+  --gold:#b45309;--goldpale:#fef9c3;
+  --bg:#f4f1ec;--card:#fff;--border:#e2ddd6;--muted:#6b7280;
+  --r:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:#111;font-size:14px;line-height:1.5}
+@media print{
+  .no-print{display:none!important}
+  body{background:#fff;font-size:11px}
+  .meal-wrap{break-inside:avoid}
+  td,th{padding:4px 6px!important}
+}
+
+/* ── TOPBAR ── */
+.topbar{background:var(--teal);padding:20px 28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;border-radius:var(--r) var(--r) 0 0}
+.topbar h1{font-family:'Lora',serif;color:#fff;font-size:1.7rem;font-weight:700}
+.topbar p{color:rgba(255,255,255,.65);font-size:.8rem;margin-top:2px}
+.top-btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:8px 16px;border-radius:8px;border:none;font-family:'Nunito',sans-serif;font-size:.8rem;font-weight:700;cursor:pointer;transition:.15s}
+.btn-white{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3)}
+.btn-white:hover{background:rgba(255,255,255,.25)}
+.btn-teal{background:var(--teal3);color:#fff}.btn-teal:hover{background:#2d9080}
+.btn-gold{background:var(--gold);color:#fff}.btn-gold:hover{background:#a34800}
+.btn-green{background:#16a34a;color:#fff}.btn-green:hover{background:#15803d}
+.btn-red{background:#dc2626;color:#fff}.btn-red:hover{background:#b91c1c}
+.btn-sm{padding:5px 11px;font-size:.75rem}
+.btn-gray{background:#e5e7eb;color:#374151;border:1px solid #d1d5db}.btn-gray:hover{background:#d1d5db}
+
+/* ── WRAP ── */
+.wrap{max-width:1120px;margin:0 auto;padding:0 12px 60px}
+
+/* ── CLIENT INFO ── */
+.client-box{background:var(--card);border:1px solid var(--border);border-top:none;padding:16px 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px 20px}
+.fgroup{display:flex;flex-direction:column;gap:3px}
+.flabel{font-size:.68rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--teal)}
+.finput{background:var(--bg);border:1.5px solid var(--border);border-radius:6px;padding:6px 10px;font-family:'Nunito',sans-serif;font-size:.85rem;width:100%}
+.finput:focus{outline:none;border-color:var(--teal2);background:#fff}
+
+/* ── HOWTO ── */
+.howto{background:var(--opale);border-left:4px solid var(--orange);padding:10px 16px;margin:12px 0;font-size:.79rem;color:#7c2d12}
+.howto b{color:var(--orange)}
+
+/* ── MEAL SECTION ── */
+.meal-wrap{margin-bottom:16px;border-radius:var(--r);overflow:hidden;border:1px solid var(--border);background:var(--card);box-shadow:0 1px 6px rgba(0,0,0,.06)}
+.meal-hdr{display:flex;align-items:center;gap:12px;padding:11px 18px;color:#fff}
+.meal-hdr .icon{font-size:1.1rem}
+.meal-hdr .title{font-family:'Lora',serif;font-size:1rem;font-weight:700}
+.meal-hdr .sub{font-size:.72rem;color:rgba(255,255,255,.6);margin-top:1px}
+.hdr-B{background:linear-gradient(135deg,#c2410c,#f97316)}
+.hdr-L{background:linear-gradient(135deg,#166534,#22c55e)}
+.hdr-S{background:linear-gradient(135deg,#5b21b6,#a78bfa)}
+.hdr-D{background:linear-gradient(135deg,#1e3a8a,#60a5fa)}
+
+/* ── TABLE ── */
+.tbl-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:680px}
+thead th{background:var(--teal);color:#fff;padding:8px 8px;font-size:.7rem;font-weight:700;letter-spacing:.6px;text-transform:uppercase;text-align:center;white-space:nowrap;border:1px solid rgba(255,255,255,.1)}
+thead th:first-child{text-align:left;padding-left:14px;min-width:210px}
+tbody tr:nth-child(even){background:#fafaf8}
+tbody tr:hover:not(.sub-row){background:#f0fdf8}
+td{border-bottom:1px solid #f0ede6;padding:0;vertical-align:middle}
+
+/* food cell */
+.food-td{padding:5px 6px 5px 12px;min-width:200px}
+.food-sel{width:100%;padding:6px 8px;border:1.5px solid transparent;border-radius:6px;font-family:'Nunito',sans-serif;font-size:.83rem;font-weight:700;color:var(--teal);background:transparent;transition:.15s}
+.food-sel:focus{outline:none;border-color:var(--teal2);background:#f0fdf8;border:1.5px solid var(--teal3)}
+.food-sel:hover{border-color:var(--teal-pale)}
+
+/* number cells */
+.num-td{text-align:center;padding:4px 2px;min-width:72px}
+.num-inp{width:100%;padding:5px 3px;text-align:center;border:1.5px solid transparent;border-radius:6px;font-family:'Nunito',sans-serif;font-size:.84rem;font-weight:700;background:transparent;transition:.15s}
+.num-inp:focus{outline:none;background:#fff}
+.num-inp:hover{border-color:var(--border)}
+.qty-i{color:#374151}.qty-i:focus{border-color:#374151!important}
+.cal-i{color:var(--orange)}.cal-i:focus{border-color:var(--orange)!important}
+.pro-i{color:var(--green)}.pro-i:focus{border-color:var(--green)!important}
+.crb-i{color:var(--blue)}.crb-i:focus{border-color:var(--blue)!important}
+.fat-i{color:var(--purple)}.fat-i:focus{border-color:var(--purple)!important}
+
+/* unit cell */
+.unit-td{text-align:center;padding:4px 2px;min-width:68px}
+.unit-sel{width:100%;padding:5px 3px;border:1.5px solid transparent;border-radius:6px;font-family:'Nunito',sans-serif;font-size:.78rem;font-weight:600;color:#374151;background:transparent;cursor:pointer;text-align:center}
+.unit-sel:focus{outline:none;border-color:var(--border);background:#fff}
+
+.del-td{text-align:center;padding:4px 6px;width:36px}
+.del-btn{width:25px;height:25px;border-radius:50%;border:none;background:#fee2e2;color:#dc2626;cursor:pointer;font-size:.8rem;display:flex;align-items:center;justify-content:center;margin:0 auto;transition:.15s}
+.del-btn:hover{background:#dc2626;color:#fff}
+
+/* subtotal row */
+.sub-row{background:var(--teal-pale)!important}
+.sub-row td{padding:7px 8px;font-weight:800;font-size:.82rem;color:var(--teal)}
+.sub-row td:first-child{padding-left:14px}
+
+/* add row bar */
+.add-bar{background:#f8fffe;padding:8px 14px;border-top:2px dashed var(--teal-pale);display:flex;align-items:center;gap:10px}
+.add-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 13px;border-radius:7px;border:2px dashed var(--teal2);background:transparent;color:var(--teal2);font-family:'Nunito',sans-serif;font-size:.78rem;font-weight:700;cursor:pointer;transition:.15s}
+.add-btn:hover{background:var(--teal2);color:#fff;border-style:solid}
+
+/* ── TOTALS ── */
+.totals{background:var(--teal);border-radius:var(--r);margin-top:16px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.1)}
+.tot-hdr{padding:12px 22px;font-family:'Lora',serif;font-size:.95rem;font-weight:700;color:#fff;border-bottom:1px solid rgba(255,255,255,.1)}
+.tot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.tot-item{padding:14px 12px;text-align:center;border-right:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08)}
+.tot-label{font-size:.64rem;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:4px}
+.tot-val{font-family:'Lora',serif;font-size:1.65rem;font-weight:700;line-height:1}
+.tot-unit{font-size:.68rem;color:rgba(255,255,255,.45);margin-top:2px}
+.c-cal{color:#fbbf24}.c-pro{color:#86efac}.c-crb{color:#93c5fd}.c-fat{color:#d8b4fe}
+.bar-row{padding:10px 22px;background:rgba(255,255,255,.04);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bar-lbl{font-size:.68rem;color:rgba(255,255,255,.5);min-width:48px;font-weight:700}
+.bar{flex:1;min-width:100px;height:11px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden;display:flex}
+.bp{background:#86efac;transition:width .35s}.bc{background:#93c5fd;transition:width .35s}.bf{background:#d8b4fe;transition:width .35s}
+.bar-leg{display:flex;gap:10px;flex-wrap:wrap}
+.bar-leg span{display:flex;align-items:center;gap:4px;font-size:.7rem;color:rgba(255,255,255,.6)}
+.dot{width:8px;height:8px;border-radius:50%}
+
+/* ── NOTES ── */
+.notes{background:var(--goldpale);border:1px solid #d4b800;border-left:4px solid var(--gold);border-radius:var(--r);padding:14px 20px;margin-top:16px}
+.notes h3{font-size:.72rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+.notes-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 18px;margin-bottom:10px}
+.notes textarea{width:100%;min-height:56px;padding:7px 10px;border:1.5px solid #d4b800;border-radius:7px;font-family:'Nunito',sans-serif;font-size:.82rem;color:#78350f;background:#fffbeb;resize:vertical}
+.notes textarea:focus{outline:none;border-color:var(--gold)}
+
+/* ── MODAL ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9000;display:flex;align-items:center;justify-content:center;padding:12px}
+.modal{background:#fff;border-radius:var(--r);width:100%;max-width:980px;max-height:94vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.mhdr{background:var(--teal);color:#fff;padding:14px 22px;border-radius:var(--r) var(--r) 0 0;display:flex;align-items:center;justify-content:space-between}
+.mhdr h2{font-family:'Lora',serif;font-size:1.05rem;font-weight:700}
+.mhdr p{font-size:.74rem;color:rgba(255,255,255,.6);margin-top:1px}
+.mclose{width:28px;height:28px;border-radius:50%;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center}
+.mclose:hover{background:rgba(255,255,255,.3)}
+.mbody{flex:1;overflow-y:auto;padding:16px 20px}
+.mfooter{padding:11px 20px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;background:#fafaf8;border-radius:0 0 var(--r) var(--r)}
+
+/* add food form */
+.add-form{background:var(--teal-pale);border-radius:8px;padding:13px 16px;margin-bottom:14px;border:1px solid rgba(15,85,72,.15)}
+.add-form h4{font-size:.72rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--teal);margin-bottom:9px}
+.form-grid{display:grid;grid-template-columns:2fr 1.2fr .65fr .65fr .8fr .8fr .8fr .8fr;gap:6px;align-items:end}
+@media(max-width:700px){.form-grid{grid-template-columns:1fr 1fr 1fr 1fr}}
+.fg{display:flex;flex-direction:column;gap:2px}
+.flb{font-size:.63rem;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--teal)}
+.fi{padding:5px 7px;border:1.5px solid rgba(15,85,72,.25);border-radius:6px;font-family:'Nunito',sans-serif;font-size:.81rem;background:#fff;width:100%}
+.fi:focus{outline:none;border-color:var(--teal2)}
+.fhint{font-size:.6rem;color:var(--muted);margin-top:1px}
+
+/* db toolbar */
+.db-bar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.db-search{flex:1;min-width:160px;padding:6px 11px;border:1.5px solid var(--border);border-radius:7px;font-family:'Nunito',sans-serif;font-size:.83rem}
+.db-search:focus{outline:none;border-color:var(--teal2)}
+.db-cat{padding:6px 10px;border:1.5px solid var(--border);border-radius:7px;font-family:'Nunito',sans-serif;font-size:.81rem;background:#fff;cursor:pointer}
+.db-cat:focus{outline:none;border-color:var(--teal2)}
+#db-count{font-size:.74rem;color:var(--muted);white-space:nowrap}
+
+/* db table */
+.dbtbl{width:100%;border-collapse:collapse;font-size:.8rem}
+.dbtbl th{background:var(--teal);color:#fff;padding:7px 8px;text-align:left;font-size:.68rem;letter-spacing:.6px;text-transform:uppercase;position:sticky;top:0;z-index:2;white-space:nowrap}
+.dbtbl th.tc{text-align:center}
+.dbtbl td{padding:5px 8px;border-bottom:1px solid #f0ede6;vertical-align:middle}
+.dbtbl tr:nth-child(even){background:#fafaf8}
+.dbtbl tr:hover td{background:#f0fdf8}
+.dei{width:100%;padding:3px 6px;border:1.5px solid var(--border);border-radius:5px;font-family:'Nunito',sans-serif;font-size:.79rem;background:#fff}
+.dei:focus{outline:none;border-color:var(--teal2)}
+.de-num{width:66px;text-align:center}
+.de-bq{width:54px;text-align:center}
+.de-unit{width:64px;padding:3px 5px;border:1.5px solid var(--border);border-radius:5px;font-family:'Nunito',sans-serif;font-size:.78rem;background:#fff;cursor:pointer}
+.de-unit:focus{outline:none;border-color:var(--teal2)}
+.dbdel{width:24px;height:24px;border-radius:50%;border:none;background:#fee2e2;color:#dc2626;cursor:pointer;font-size:.77rem;display:flex;align-items:center;justify-content:center;transition:.15s;margin:0 auto}
+.dbdel:hover{background:#dc2626;color:#fff}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:22px;right:22px;background:var(--teal);color:#fff;padding:10px 18px;border-radius:9px;font-size:.81rem;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.22);z-index:9999;transform:translateY(80px);opacity:0;transition:.28s cubic-bezier(.34,1.56,.64,1)}
+.toast.show{transform:translateY(0);opacity:1}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<!-- TOP BAR -->
+<div class="topbar">
+  <div>
+    <h1>Personalized Diet Plan Builder</h1>
+  </div>
+  <div class="top-btns no-print">
+    <button class="btn btn-white" onclick="openLib()">📚 Food Library</button>
+    <button class="btn btn-white" onclick="window.print()">🖨 Print / PDF</button>
+  </div>
+</div>
+
+<!-- CLIENT INFO -->
+<div class="client-box">
+  <div class="fgroup"><label class="flabel">Client Name</label><input class="finput" id="ci-name" placeholder="e.g. Ramya Kumar" oninput="document.title='Diet Plan — '+this.value"></div>
+  <div class="fgroup"><label class="flabel">Age</label><input class="finput" id="ci-age" placeholder="40 years"></div>
+  <div class="fgroup"><label class="flabel">Weight</label><input class="finput" id="ci-wt" placeholder="61.1 kg"></div>
+  <div class="fgroup"><label class="flabel">Height</label><input class="finput" id="ci-ht" placeholder="161 cms"></div>
+  <div class="fgroup"><label class="flabel">Plan Date</label><input class="finput" id="ci-date" type="date"></div>
+</div>
+
+<!-- HOWTO -->
+<div class="howto no-print">
+  <b>How it works:</b>
+  (1) Pick a food from the dropdown — Calories, Protein, Carbs, Fats auto-fill at the food's base quantity.
+  (2) <b>Change Qty</b> → macros recalculate proportionally in real time.
+  (3) Click any macro cell to <b>override manually</b>.
+  (4) Choose <b>"✏ Enter manually"</b> for custom foods.
+  (5) <b>📚 Food Library</b> — add/edit foods with Base Qty + Unit. Saving updates all dropdowns instantly.
+</div>
+
+<!-- MEALS CONTAINER -->
+<div id="meals"></div>
+
+<!-- DAILY TOTALS -->
+<div class="totals">
+  <div class="tot-hdr">📊 Daily Nutrition Totals</div>
+  <div class="tot-grid">
+    <div class="tot-item"><div class="tot-label c-cal">Total Calories</div><div class="tot-val c-cal" id="T-cal">0</div><div class="tot-unit">kcal</div></div>
+    <div class="tot-item"><div class="tot-label c-pro">Total Protein</div><div class="tot-val c-pro" id="T-pro">0</div><div class="tot-unit">g</div></div>
+    <div class="tot-item"><div class="tot-label c-crb">Total Carbs</div><div class="tot-val c-crb" id="T-crb">0</div><div class="tot-unit">g</div></div>
+    <div class="tot-item"><div class="tot-label c-fat">Total Fats</div><div class="tot-val c-fat" id="T-fat">0</div><div class="tot-unit">g</div></div>
+    <div class="tot-item"><div class="tot-label" style="color:#fde68a">Cal from Protein</div><div class="tot-val c-pro" id="T-pcal">0</div><div class="tot-unit">kcal ×4</div></div>
+    <div class="tot-item"><div class="tot-label" style="color:#bfdbfe">Cal from Carbs</div><div class="tot-val c-crb" id="T-ccal">0</div><div class="tot-unit">kcal ×4</div></div>
+    <div class="tot-item"><div class="tot-label" style="color:#e9d5ff">Cal from Fats</div><div class="tot-val c-fat" id="T-fcal">0</div><div class="tot-unit">kcal ×9</div></div>
+    <div class="tot-item"><div class="tot-label" style="color:rgba(255,255,255,.6)">Macro Split P/C/F</div><div id="T-ratio" style="font-size:.85rem;font-weight:800;color:#fff;margin-top:7px">–</div></div>
+  </div>
+  <div class="bar-row">
+    <span class="bar-lbl">P / C / F</span>
+    <div class="bar"><div class="bp" id="bp" style="width:0"></div><div class="bc" id="bc" style="width:0"></div><div class="bf" id="bf" style="width:0"></div></div>
+    <div class="bar-leg">
+      <span><div class="dot" style="background:#86efac"></div>Protein</span>
+      <span><div class="dot" style="background:#93c5fd"></div>Carbs</span>
+      <span><div class="dot" style="background:#d8b4fe"></div>Fats</span>
+    </div>
+  </div>
+</div>
+
+<!-- NOTES -->
+<div class="notes">
+  <h3>Nutritionist Notes</h3>
+  <div class="notes-grid">
+    <div class="fgroup"><label class="flabel" style="color:var(--gold)">Hydration</label><input class="finput" placeholder="e.g. 2.5 L/day" style="background:#fffbeb;border-color:#d4b800"></div>
+    <div class="fgroup"><label class="flabel" style="color:var(--gold)">Meal Timing</label><input class="finput" placeholder="Every 3 hours" style="background:#fffbeb;border-color:#d4b800"></div>
+    <div class="fgroup"><label class="flabel" style="color:var(--gold)">Supplements</label><input class="finput" placeholder="Vit D, Omega-3…" style="background:#fffbeb;border-color:#d4b800"></div>
+    <div class="fgroup"><label class="flabel" style="color:var(--gold)">Exercise</label><input class="finput" placeholder="30 min walk daily" style="background:#fffbeb;border-color:#d4b800"></div>
+  </div>
+  <div class="fgroup"><label class="flabel" style="color:var(--gold);margin-bottom:4px">Special Instructions</label>
+    <textarea placeholder="Food restrictions, medical conditions, coaching notes…"></textarea>
+  </div>
+</div>
+</div><!-- /wrap -->
+
+<!-- ════════════════════════════════ MODAL ════ -->
+<div id="overlay" class="overlay" style="display:none" onclick="if(event.target===this)closeLib()">
+<div class="modal">
+  <div class="mhdr">
+    <div><h2>📚 Food Library Manager</h2><p>Add/edit/delete foods · Base Qty = reference quantity for proportional macro scaling</p></div>
+    <button class="mclose" onclick="closeLib()">✕</button>
+  </div>
+  <div class="mbody">
+
+    <!-- ADD NEW FOOD -->
+    <div class="add-form">
+      <h4>➕ Add New Food — macros are for the Base Qty you enter</h4>
+      <div class="form-grid">
+        <div class="fg"><label class="flb">Food Name *</label><input class="fi" id="nf-name" placeholder="e.g. Brown Rice Cooked"><div class="fhint">Include detail e.g. "(1 bowl 150g)"</div></div>
+        <div class="fg"><label class="flb">Category *</label>
+          <select class="fi" id="nf-cat">
+            <option>Grains &amp; Cereals</option><option>South Indian</option><option>North Indian</option>
+            <option>Dals &amp; Legumes</option><option>Eggs &amp; Poultry</option><option>Fish &amp; Seafood</option>
+            <option>Dairy</option><option>Nuts &amp; Seeds</option><option>Vegetables</option>
+            <option>Fruits</option><option>Healthy Snacks</option><option>Oils &amp; Fats</option><option>Custom</option>
+          </select>
+        </div>
+        <div class="fg"><label class="flb">Base Qty *</label><input class="fi" id="nf-bq" type="number" min="0.1" step="0.1" placeholder="100"><div class="fhint">Macros are FOR this qty</div></div>
+        <div class="fg"><label class="flb">Unit</label>
+          <select class="fi" id="nf-unit"><option>g</option><option>ml</option><option>pcs</option><option>bowl</option><option>tsp</option><option>tbsp</option><option>slice</option><option>scoop</option></select>
+        </div>
+        <div class="fg"><label class="flb">Calories</label><input class="fi" id="nf-cal" type="number" min="0" step="0.1" placeholder="kcal"></div>
+        <div class="fg"><label class="flb">Protein g</label><input class="fi" id="nf-pro" type="number" min="0" step="0.1" placeholder="g"></div>
+        <div class="fg"><label class="flb">Carbs g</label><input class="fi" id="nf-crb" type="number" min="0" step="0.1" placeholder="g"></div>
+        <div class="fg"><label class="flb">Fats g</label><input class="fi" id="nf-fat" type="number" min="0" step="0.1" placeholder="g"></div>
+      </div>
+      <div style="display:flex;gap:7px;justify-content:flex-end;margin-top:9px">
+        <button class="btn btn-gray btn-sm" onclick="clearAddForm()">Clear</button>
+        <button class="btn btn-teal btn-sm" onclick="addFood()">➕ Add to Library</button>
+      </div>
+    </div>
+
+    <!-- SEARCH + FILTER -->
+    <div class="db-bar">
+      <input class="db-search" id="db-q" placeholder="🔍 Search food or category…" oninput="renderLib()">
+      <select class="db-cat" id="db-cat" onchange="renderLib()"><option value="">All Categories</option></select>
+      <span id="db-count"></span>
+    </div>
+
+    <!-- DB TABLE -->
+    <div style="overflow-x:auto">
+    <table class="dbtbl">
+      <thead>
+        <tr>
+          <th>Food Name</th><th>Category</th>
+          <th class="tc">Base Qty</th><th class="tc">Unit</th>
+          <th class="tc">Cal</th><th class="tc">Prot g</th><th class="tc">Carb g</th><th class="tc">Fat g</th>
+          <th class="tc">Del</th>
+        </tr>
+      </thead>
+      <tbody id="lib-tbody"></tbody>
+    </table>
+    </div>
+  </div>
+  <div class="mfooter">
+    <button class="btn btn-gray btn-sm" onclick="closeLib()">Cancel</button>
+    <button class="btn btn-teal" onclick="saveLib()">💾 Save &amp; Update All Dropdowns</button>
+  </div>
+</div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+// ══════════════════════════════════════════════════════
+// FOOD DATABASE
+// Each entry: [name, category, baseQty, unit, cal, prot, carb, fat]
+// ══════════════════════════════════════════════════════
+const RAW = [
+  ["Multigrain Bread","Grains & Cereals",30,"g",93,3.4,16.3,1.0],
+  ["Brown Bread","Grains & Cereals",30,"g",72,2.7,14.0,0.9],
+  ["White Bread","Grains & Cereals",25,"g",67,2.0,13.0,0.8],
+  ["Whole Wheat Roti","Grains & Cereals",40,"g",104,3.2,20.0,1.2],
+  ["Jowar Roti","Grains & Cereals",40,"g",138,4.4,28.0,1.2],
+  ["Bajra Roti","Grains & Cereals",40,"g",132,4.2,27.6,1.5],
+  ["Ragi Roti","Grains & Cereals",40,"g",128,3.6,28.0,0.7],
+  ["Multigrain Roti","Grains & Cereals",40,"g",118,3.8,23.0,1.3],
+  ["Plain Paratha","Grains & Cereals",60,"g",180,4.0,28.0,5.5],
+  ["Aloo Paratha","Grains & Cereals",80,"g",224,4.5,36.0,7.0],
+  ["Methi Paratha","Grains & Cereals",65,"g",188,4.8,28.5,5.8],
+  ["Thepla","Grains & Cereals",45,"g",130,3.8,20.0,3.5],
+  ["Phulka","Grains & Cereals",30,"g",78,2.4,15.5,0.9],
+  ["Poha Cooked","Grains & Cereals",150,"g",180,3.5,38.5,1.2],
+  ["Upma","Grains & Cereals",150,"g",150,3.9,25.6,4.0],
+  ["Oats Porridge","Grains & Cereals",150,"g",152,5.2,27.3,2.6],
+  ["Daliya Porridge","Grains & Cereals",150,"g",136,4.2,28.0,0.8],
+  ["Semolina Upma","Grains & Cereals",150,"g",150,3.9,25.6,4.0],
+  ["Muesli","Grains & Cereals",40,"g",154,3.6,27.0,3.1],
+  ["Cornflakes","Grains & Cereals",30,"g",112,2.0,25.0,0.2],
+  ["Quinoa Raw","Grains & Cereals",70,"g",258,9.8,44.8,4.2],
+  ["White Rice Cooked","Grains & Cereals",150,"g",195,4.0,43.5,0.5],
+  ["Brown Rice Cooked","Grains & Cereals",150,"g",174,4.2,36.3,1.5],
+  ["Basmati Rice Cooked","Grains & Cereals",150,"g",180,3.8,40.5,0.4],
+  ["Khichdi","Grains & Cereals",150,"g",195,7.0,35.0,3.0],
+  ["Wheat Flour / Atta Raw","Grains & Cereals",45,"g",162,4.5,36.0,0.0],
+  ["Idli","South Indian",40,"g",65,2.0,13.0,0.5],
+  ["Medu Vada","South Indian",50,"g",100,3.5,12.0,4.5],
+  ["Plain Dosa","South Indian",80,"g",132,3.5,28.0,0.9],
+  ["Masala Dosa","South Indian",120,"g",225,6.0,36.0,6.0],
+  ["Rava Dosa","South Indian",80,"g",138,3.2,24.0,3.0],
+  ["Uttapam","South Indian",80,"g",118,3.4,22.0,2.0],
+  ["Pongal","South Indian",150,"g",195,5.0,32.0,5.5],
+  ["Pesarattu","South Indian",60,"g",98,4.8,16.0,1.2],
+  ["Appam","South Indian",50,"g",83,1.8,17.0,0.7],
+  ["Puttu","South Indian",100,"g",190,4.0,41.0,1.2],
+  ["Idiyappam","South Indian",100,"g",175,3.5,38.0,0.8],
+  ["Sambar","South Indian",150,"ml",78,4.5,11.0,1.5],
+  ["Rasam","South Indian",150,"ml",52,2.0,8.5,0.8],
+  ["Bisibelebath","South Indian",150,"g",195,6.5,35.0,3.5],
+  ["Curd Rice","South Indian",150,"g",165,5.5,28.0,3.0],
+  ["Lemon Rice","South Indian",150,"g",220,4.0,43.0,4.5],
+  ["Tamarind Rice","South Indian",150,"g",215,4.2,41.0,4.2],
+  ["Avial","South Indian",150,"g",110,2.5,14.0,5.0],
+  ["Poriyal","South Indian",100,"g",85,2.2,11.0,3.5],
+  ["Kootu","South Indian",150,"g",125,6.0,17.0,3.0],
+  ["Adai","South Indian",80,"g",120,6.5,18.0,2.5],
+  ["Besan Chilla","North Indian",80,"g",125,6.5,17.0,2.8],
+  ["Moong Dal Chilla","North Indian",80,"g",115,7.5,16.5,1.5],
+  ["Sabudana Khichdi","North Indian",150,"g",280,3.5,54.0,5.5],
+  ["Dal Tadka","North Indian",150,"g",165,9.5,25.0,3.0],
+  ["Dal Makhani","North Indian",150,"g",210,9.0,25.0,7.5],
+  ["Palak Paneer","North Indian",150,"g",195,10.5,12.0,11.0],
+  ["Rajma Curry","North Indian",150,"g",185,10.0,28.0,3.5],
+  ["Chole Curry","North Indian",150,"g",200,10.5,30.0,4.5],
+  ["Aloo Gobi","North Indian",150,"g",130,3.5,22.0,3.5],
+  ["Paneer Curry","North Indian",150,"g",210,11.0,12.0,12.0],
+  ["Toor Dal Raw","Dals & Legumes",50,"g",180,10.5,30.5,0.8],
+  ["Moong Dal Yellow Raw","Dals & Legumes",50,"g",170,12.0,28.0,0.6],
+  ["Masoor Dal Red Raw","Dals & Legumes",50,"g",175,13.0,28.5,0.7],
+  ["Chana Dal Raw","Dals & Legumes",50,"g",182,9.5,31.0,1.3],
+  ["Urad Dal Raw","Dals & Legumes",50,"g",178,12.5,28.0,1.0],
+  ["Rajma Kidney Beans Raw","Dals & Legumes",50,"g",160,10.5,28.0,0.5],
+  ["Chickpeas Chole Raw","Dals & Legumes",50,"g",180,9.5,30.0,2.5],
+  ["Green Moong Raw","Dals & Legumes",50,"g",164,12.0,27.5,0.8],
+  ["Moth Beans Raw","Dals & Legumes",50,"g",178,12.5,28.5,0.5],
+  ["Sprouted Moong","Dals & Legumes",50,"g",35,3.5,6.2,0.2],
+  ["Sprouted Chana","Dals & Legumes",50,"g",40,4.0,6.5,0.4],
+  ["Egg Whole Boiled","Eggs & Poultry",1,"pcs",70,7.0,0.0,4.5],
+  ["Egg White Only","Eggs & Poultry",1,"pcs",15,3.5,0.0,0.0],
+  ["Egg Yolk","Eggs & Poultry",1,"pcs",55,2.7,0.6,4.5],
+  ["Egg Omelette Plain 2 eggs","Eggs & Poultry",2,"pcs",148,12.0,1.0,10.5],
+  ["Egg Omelette with Veggies","Eggs & Poultry",2,"pcs",162,12.5,5.0,10.0],
+  ["Paneer Bhurji","Eggs & Poultry",80,"g",195,10.0,5.0,15.0],
+  ["Chicken Breast Grilled","Eggs & Poultry",100,"g",165,31.0,0.0,3.6],
+  ["Chicken Curry","Eggs & Poultry",150,"g",220,22.0,8.0,10.5],
+  ["Egg Curry","Eggs & Poultry",150,"g",190,14.0,6.0,12.0],
+  ["Fish Grilled","Fish & Seafood",100,"g",136,24.0,0.0,4.5],
+  ["Fish Curry","Fish & Seafood",150,"g",180,20.0,5.0,8.0],
+  ["Prawns Grilled","Fish & Seafood",100,"g",99,20.0,0.9,1.7],
+  ["Prawns Curry","Fish & Seafood",150,"g",165,18.0,6.0,7.0],
+  ["Milk Full Fat","Dairy",100,"ml",61,3.2,4.8,3.5],
+  ["Milk Low Fat Toned","Dairy",100,"ml",52,3.3,5.0,2.1],
+  ["Milk Skimmed","Dairy",100,"ml",35,3.4,5.0,0.1],
+  ["Curd Dahi Full Fat","Dairy",100,"g",98,3.5,4.0,6.0],
+  ["Curd Dahi Low Fat","Dairy",100,"g",63,4.0,5.0,3.0],
+  ["Greek Yogurt Plain","Dairy",100,"g",97,9.0,3.6,5.0],
+  ["Buttermilk Chaas","Dairy",200,"ml",40,2.0,4.0,1.2],
+  ["Paneer Full Fat","Dairy",100,"g",265,18.3,3.6,20.8],
+  ["Low Fat Paneer","Dairy",100,"g",196,20.0,3.0,10.0],
+  ["Tofu","Dairy",100,"g",76,8.1,1.9,4.8],
+  ["Soya Chunks Raw","Dairy",25,"g",112,9.1,7.6,5.0],
+  ["Whey Protein Isolate","Dairy",30,"g",110,25.0,2.0,1.0],
+  ["Casein Protein","Dairy",30,"g",120,24.0,3.0,1.5],
+  ["Almonds","Nuts & Seeds",15,"g",87,3.2,3.0,7.4],
+  ["Walnuts","Nuts & Seeds",15,"g",98,2.3,2.1,9.5],
+  ["Cashews","Nuts & Seeds",15,"g",85,2.7,4.8,6.8],
+  ["Pistachios","Nuts & Seeds",15,"g",82,3.0,4.5,6.5],
+  ["Peanuts Roasted","Nuts & Seeds",25,"g",145,6.5,4.5,12.0],
+  ["Mixed Nuts","Nuts & Seeds",23,"g",145,4.8,5.2,11.7],
+  ["Makhana Fox Nuts","Nuts & Seeds",25,"g",87,2.4,19.3,0.0],
+  ["Flaxseeds","Nuts & Seeds",10,"g",55,1.9,3.0,4.3],
+  ["Chia Seeds","Nuts & Seeds",10,"g",49,1.7,4.3,3.1],
+  ["Pumpkin Seeds","Nuts & Seeds",15,"g",85,4.3,2.6,7.0],
+  ["Sunflower Seeds","Nuts & Seeds",15,"g",87,2.9,3.5,7.6],
+  ["Raw Veggies Mixed","Vegetables",100,"g",36,1.0,8.0,0.0],
+  ["Salad Green","Vegetables",100,"g",20,1.0,4.0,0.2],
+  ["Spinach Palak","Vegetables",100,"g",23,2.9,3.6,0.4],
+  ["Broccoli","Vegetables",100,"g",34,2.8,6.6,0.4],
+  ["Cauliflower","Vegetables",100,"g",25,1.9,5.0,0.3],
+  ["Tomato","Vegetables",100,"g",18,0.9,3.9,0.2],
+  ["Cucumber","Vegetables",100,"g",16,0.7,3.6,0.1],
+  ["Carrot","Vegetables",100,"g",41,0.9,9.6,0.2],
+  ["Beetroot","Vegetables",100,"g",43,1.6,9.6,0.2],
+  ["Bottle Gourd Lauki","Vegetables",100,"g",14,0.6,3.4,0.0],
+  ["Drumstick Murungakkai","Vegetables",100,"g",26,2.9,3.7,0.2],
+  ["Mushroom","Vegetables",100,"g",22,3.1,3.3,0.3],
+  ["Apple","Fruits",150,"g",78,0.4,20.8,0.2],
+  ["Banana","Fruits",100,"g",89,1.1,22.8,0.3],
+  ["Orange","Fruits",130,"g",60,1.2,15.0,0.2],
+  ["Papaya","Fruits",100,"g",43,0.5,10.8,0.3],
+  ["Watermelon","Fruits",100,"g",30,0.6,7.6,0.2],
+  ["Guava","Fruits",100,"g",68,2.6,14.3,1.0],
+  ["Pomegranate","Fruits",100,"g",83,1.7,18.7,1.2],
+  ["Mango","Fruits",100,"g",60,0.8,14.9,0.4],
+  ["Grapes","Fruits",100,"g",67,0.6,17.2,0.4],
+  ["Pear","Fruits",150,"g",85,0.5,22.5,0.2],
+  ["Kiwi","Fruits",80,"g",48,0.9,11.5,0.4],
+  ["Mixed Fruits","Fruits",100,"g",55,0.8,13.5,0.3],
+  ["Roasted Chana","Healthy Snacks",25,"g",94,5.8,14.5,1.5],
+  ["Dhokla Steamed","Healthy Snacks",60,"g",102,3.8,16.5,2.8],
+  ["Khakhra Plain","Healthy Snacks",15,"g",58,1.5,9.8,1.5],
+  ["Puffed Rice Murmura","Healthy Snacks",25,"g",91,1.8,20.5,0.3],
+  ["Hummus","Healthy Snacks",30,"g",83,2.4,7.2,5.1],
+  ["Energy Ball Dates Nuts","Healthy Snacks",25,"g",95,1.8,14.0,4.2],
+  ["Popcorn Air Popped","Healthy Snacks",20,"g",72,2.3,14.0,1.0],
+  ["Coconut Water","Healthy Snacks",200,"ml",38,0.7,9.0,0.3],
+  ["Oil Any Type","Oils & Fats",5,"ml",44,0.0,0.0,5.0],
+  ["Desi Ghee","Oils & Fats",5,"g",44,0.0,0.0,5.0],
+  ["Coconut Oil","Oils & Fats",5,"ml",44,0.0,0.0,5.0],
+  ["Olive Oil","Oils & Fats",5,"ml",44,0.0,0.0,5.0],
+  ["Butter Unsalted","Oils & Fats",5,"g",36,0.0,0.0,4.0],
+  ["Peanut Butter","Oils & Fats",15,"g",94,4.0,3.2,8.0],
+  ["Almond Butter","Oils & Fats",15,"g",98,3.4,3.5,8.8],
+];
+
+// ── STATE ──────────────────────────────────────────
+let DB = [];          // array of {id,name,cat,bq,unit,cal,pro,crb,fat}
+let rowIdx = 0;       // unique row id counter
+
+const MEALS_CFG = [
+  {id:'B', label:'Breakfast',          icon:'🌅', cls:'hdr-B', n:6},
+  {id:'SM', label:'Snacks / Mid-Day',   icon:'🍎', cls:'hdr-S', n:4},
+  {id:'L', label:'Lunch',               icon:'☀️',  cls:'hdr-L', n:6},
+  {id:'S', label:'Evening Snacks',      icon:'🍎', cls:'hdr-S', n:4},
+  {id:'D', label:'Dinner',              icon:'🌙', cls:'hdr-D', n:6},
+];
+
+const UNITS = ['g','ml','pcs','bowl','tsp','tbsp','slice','scoop'];
+const UNIT_OPTS = UNITS.map(u=>`<option>${u}</option>`).join('');
+const CAT_LIST  = ['Grains & Cereals','South Indian','North Indian','Dals & Legumes',
+                   'Eggs & Poultry','Fish & Seafood','Dairy','Nuts & Seeds',
+                   'Vegetables','Fruits','Healthy Snacks','Oils & Fats','Custom'];
+const CAT_OPTS  = CAT_LIST.map(c=>`<option>${esc(c)}</option>`).join('');
+
+// ── DB INIT ───────────────────────────────────────
+function loadDB(){
+  try{
+    const s=localStorage.getItem('dpDB4');
+    if(s){ DB=JSON.parse(s); return; }
+  }catch(e){}
+  DB = RAW.map((r,i)=>({id:i, name:r[0], cat:r[1], bq:r[2], unit:r[3], cal:r[4], pro:r[5], crb:r[6], fat:r[7]}));
+}
+function saveDBLocal(){ try{localStorage.setItem('dpDB4',JSON.stringify(DB));}catch(e){} }
+
+// ── BUILD DATALIST OPTIONS ─────────────────────────
+function buildOpts(){
+  let h = '';
+  DB.forEach(f=>{
+    h+=`<option value="${esc(f.name)}"></option>`;
+  });
+  return h;
+}
+
+function refreshDropdowns(){
+  const opts = buildOpts();
+  let dl = document.getElementById('food-datalist');
+  if(!dl){
+    dl = document.createElement('datalist');
+    dl.id = 'food-datalist';
+    document.body.appendChild(dl);
+  }
+  dl.innerHTML = opts;
+}
+
+// ── RENDER MEALS ───────────────────────────────────
+function renderMeals(){
+  refreshDropdowns();
+  const cont=document.getElementById('meals');
+  cont.innerHTML='';
+  MEALS_CFG.forEach(m=>{
+    let rows='';
+    for(let i=0;i<m.n;i++) rows+=makeRow(m.id);
+    rows+=subRow(m.id,m.label);
+    cont.innerHTML+=`
+    <div class="meal-wrap">
+      <div class="meal-hdr ${m.cls}">
+        <div class="icon">${m.icon}</div>
+        <div><div class="title">${m.label}</div></div>
+      </div>
+      <div class="tbl-scroll">
+        <table>
+          <thead><tr>
+            <th>Food Item</th>
+            <th style="min-width:72px">Qty</th>
+            <th style="min-width:68px">Unit</th>
+            <th style="min-width:78px">Calories<br>(kcal)</th>
+            <th style="min-width:78px">Protein<br>(g)</th>
+            <th style="min-width:78px">Carbs<br>(g)</th>
+            <th style="min-width:78px">Fats<br>(g)</th>
+            <th class="no-print" style="width:34px">–</th>
+          </tr></thead>
+          <tbody id="tb-${m.id}">${rows}</tbody>
+        </table>
+      </div>
+      <div class="add-bar no-print">
+        <button class="add-btn" onclick="addRow('${m.id}')">+ Add Row</button>
+      </div>
+    </div>`;
+  });
+}
+
+function makeRow(mealId){
+  const rid = `r${++rowIdx}`;
+  return `<tr id="${rid}" data-meal="${mealId}" data-fid="" data-bq="0" data-bcal="0" data-bpro="0" data-bcrb="0" data-bfat="0" data-manual="0">
+    <td class="food-td">
+      <input class="food-sel" list="food-datalist" id="sel-${rid}" placeholder="🔍 Search or type food…" oninput="onSel('${rid}')" autocomplete="off" onchange="onSel('${rid}')">
+    </td>
+    <td class="num-td"><input class="num-inp qty-i" id="qty-${rid}" type="number" min="0" step="0.5" placeholder="—" oninput="onQty('${rid}')"></td>
+    <td class="unit-td"><select class="unit-sel" id="unt-${rid}" onchange="calcAll()">${UNIT_OPTS}</select></td>
+    <td class="num-td"><input class="num-inp cal-i" id="cal-${rid}" type="number" min="0" step="0.1" placeholder="—" oninput="calcAll()"></td>
+    <td class="num-td"><input class="num-inp pro-i" id="pro-${rid}" type="number" min="0" step="0.1" placeholder="—" oninput="calcAll()"></td>
+    <td class="num-td"><input class="num-inp crb-i" id="crb-${rid}" type="number" min="0" step="0.1" placeholder="—" oninput="calcAll()"></td>
+    <td class="num-td"><input class="num-inp fat-i" id="fat-${rid}" type="number" min="0" step="0.1" placeholder="—" oninput="calcAll()"></td>
+    <td class="del-td no-print"><button class="del-btn" onclick="delRow('${rid}')">✕</button></td>
+  </tr>`;
+}
+
+function subRow(mealId,label){
+  return `<tr class="sub-row" id="sub-${mealId}">
+    <td colspan="3" style="padding-left:14px">📊 ${label} Subtotal</td>
+    <td class="num-td" id="sc-${mealId}" style="color:var(--orange)">0</td>
+    <td class="num-td" id="sp-${mealId}" style="color:var(--green)">0</td>
+    <td class="num-td" id="sb-${mealId}" style="color:var(--blue)">0</td>
+    <td class="num-td" id="sf-${mealId}" style="color:var(--purple)">0</td>
+    <td class="no-print"></td>
+  </tr>`;
+}
+
+// ── FOOD SELECTION ─────────────────────────────────
+function onSel(rid){
+  const inp = gi('sel-'+rid);
+  const tr  = gi(rid);
+  const v   = inp.value.trim();
+
+  if(!v){
+    tr.dataset.manual='0'; tr.dataset.fid=''; tr.dataset.bq='0';
+    ['cal','pro','crb','fat'].forEach(k=>{ const e=gi(k+'-'+rid); if(e){e.value='';e.placeholder='—';} });
+    gi('qty-'+rid).value='';
+    calcAll(); return;
+  }
+
+  const food=DB.find(f=> f.name === v);
+  
+  if(!food){
+    tr.dataset.manual='1';
+    tr.dataset.fid='';
+    ['cal','pro','crb','fat'].forEach(k=>{ const e=gi(k+'-'+rid); if(e){e.placeholder='enter';} });
+    calcAll(); return;
+  }
+
+  tr.dataset.manual='0';
+  tr.dataset.fid  = food.id;
+  tr.dataset.bq   = food.bq;
+  tr.dataset.bcal = food.cal;
+  tr.dataset.bpro = food.pro;
+  tr.dataset.bcrb = food.crb;
+  tr.dataset.bfat = food.fat;
+
+  const us = gi('unt-'+rid);
+  [...us.options].forEach(o=>{ if(o.value===food.unit) us.value=food.unit; });
+  
+  if(!gi('qty-'+rid).value) {
+      gi('qty-'+rid).value = food.bq;
+      gi('cal-'+rid).value = food.cal;
+      gi('pro-'+rid).value = food.pro;
+      gi('crb-'+rid).value = food.crb;
+      gi('fat-'+rid).value = food.fat;
+  } else {
+      onQty(rid);
+  }
+
+  calcAll();
+}
+
+// ── QUANTITY CHANGE → PROPORTIONAL SCALING ─────────
+function onQty(rid){
+  const tr = gi(rid);
+  // manual mode or no food: just recalc totals
+  if(tr.dataset.manual==='1' || !tr.dataset.fid){ calcAll(); return; }
+
+  const bq  = parseFloat(tr.dataset.bq)   || 0;
+  const bca = parseFloat(tr.dataset.bcal) || 0;
+  const bpr = parseFloat(tr.dataset.bpro) || 0;
+  const bcr = parseFloat(tr.dataset.bcrb) || 0;
+  const bfa = parseFloat(tr.dataset.bfat) || 0;
+  const nq  = parseFloat(gi('qty-'+rid).value) || 0;
+
+  if(bq<=0){calcAll();return;}
+
+  const ratio = nq / bq;
+  gi('cal-'+rid).value = r1(bca * ratio);
+  gi('pro-'+rid).value = r1(bpr * ratio);
+  gi('crb-'+rid).value = r1(bcr * ratio);
+  gi('fat-'+rid).value = r1(bfa * ratio);
+
+  calcAll();
+}
+
+// ── ADD / DELETE ROWS ──────────────────────────────
+function addRow(mealId){
+  const sub=gi('sub-'+mealId);
+  sub.insertAdjacentHTML('beforebegin', makeRow(mealId));
+  calcAll();
+}
+
+function delRow(rid){
+  const tr=gi(rid);
+  const mid=tr.dataset.meal;
+  const tbody=gi('tb-'+mid);
+  if(tbody.querySelectorAll('tr[data-meal]').length<=1){ toast('⚠ At least one row required per meal'); return; }
+  tr.remove(); calcAll();
+}
+
+// ── CALCULATE TOTALS ───────────────────────────────
+function calcAll(){
+  let TC=0,TP=0,TB=0,TF=0;
+  MEALS_CFG.forEach(m=>{
+    const tbody=gi('tb-'+m.id);
+    if(!tbody)return;
+    let mc=0,mp=0,mb=0,mf=0;
+    tbody.querySelectorAll('tr[data-meal]').forEach(tr=>{
+      const rid=tr.id;
+      mc+=fv('cal-'+rid); mp+=fv('pro-'+rid); mb+=fv('crb-'+rid); mf+=fv('fat-'+rid);
+    });
+    setText('sc-'+m.id, fmt(mc));
+    setText('sp-'+m.id, fmt(mp));
+    setText('sb-'+m.id, fmt(mb));
+    setText('sf-'+m.id, fmt(mf));
+    TC+=mc; TP+=mp; TB+=mb; TF+=mf;
+  });
+  setText('T-cal', fmt(TC));
+  setText('T-pro', fmt(TP));
+  setText('T-crb', fmt(TB));
+  setText('T-fat', fmt(TF));
+  const pCal=TP*4, cCal=TB*4, fCal=TF*9;
+  setText('T-pcal', fmt(pCal));
+  setText('T-ccal', fmt(cCal));
+  setText('T-fcal', fmt(fCal));
+  const tot=pCal+cCal+fCal;
+  if(tot>0){
+    const pp=Math.round(pCal/tot*100), cp=Math.round(cCal/tot*100), fp=100-pp-cp;
+    setText('T-ratio',`P ${pp}%  /  C ${cp}%  /  F ${fp}%`);
+    gi('bp').style.width=pp+'%'; gi('bc').style.width=cp+'%'; gi('bf').style.width=fp+'%';
+  }else{
+    setText('T-ratio','—');
+    ['bp','bc','bf'].forEach(id=>gi(id).style.width='0%');
+  }
+}
+
+// ── FOOD LIBRARY MODAL ─────────────────────────────
+function openLib(){
+  gi('overlay').style.display='flex';
+  fillCatFilter(); renderLib();
+}
+function closeLib(){ gi('overlay').style.display='none'; }
+
+function fillCatFilter(){
+  const s=gi('db-cat');
+  const cats=[...new Set(DB.map(f=>f.cat))].sort();
+  s.innerHTML='<option value="">All Categories</option>'+cats.map(c=>`<option value="${esc(c)}">${c}</option>`).join('');
+}
+
+function renderLib(){
+  const q  = gi('db-q').value.toLowerCase();
+  const cat= gi('db-cat').value;
+  const list=DB.filter(f=>(!q||f.name.toLowerCase().includes(q)||f.cat.toLowerCase().includes(q))&&(!cat||f.cat===cat));
+  gi('db-count').textContent=`${list.length} of ${DB.length} items`;
+  gi('lib-tbody').innerHTML=list.map(f=>`
+    <tr data-id="${f.id}">
+      <td><input class="dei" style="min-width:160px" value="${esc(f.name)}"></td>
+      <td><select class="dei" style="min-width:130px">${CAT_OPTS.replace(`<option>${esc(f.cat)}</option>`,`<option selected>${esc(f.cat)}</option>`)}</select></td>
+      <td style="text-align:center"><input class="dei de-bq" type="number" min="0.1" step="0.1" value="${f.bq}"></td>
+      <td style="text-align:center">
+        <select class="de-unit">${UNITS.map(u=>`<option${u===f.unit?' selected':''}>${u}</option>`).join('')}</select>
+      </td>
+      <td style="text-align:center"><input class="dei de-num" type="number" min="0" step="0.1" value="${f.cal}"></td>
+      <td style="text-align:center"><input class="dei de-num" type="number" min="0" step="0.1" value="${f.pro}"></td>
+      <td style="text-align:center"><input class="dei de-num" type="number" min="0" step="0.1" value="${f.crb}"></td>
+      <td style="text-align:center"><input class="dei de-num" type="number" min="0" step="0.1" value="${f.fat}"></td>
+      <td><button class="dbdel" onclick="delFood(${f.id})" title="Delete">🗑</button></td>
+    </tr>`).join('');
+}
+
+function saveLib(){
+  // collect edits
+  document.querySelectorAll('#lib-tbody tr[data-id]').forEach(tr=>{
+    const id=parseInt(tr.dataset.id);
+    const food=DB.find(f=>f.id===id);
+    if(!food)return;
+    const inputs=tr.querySelectorAll('input,select');
+    food.name = inputs[0].value.trim();
+    food.cat  = inputs[1].value;
+    food.bq   = parseFloat(inputs[2].value)||1;
+    food.unit = inputs[3].value;
+    food.cal  = parseFloat(inputs[4].value)||0;
+    food.pro  = parseFloat(inputs[5].value)||0;
+    food.crb  = parseFloat(inputs[6].value)||0;
+    food.fat  = parseFloat(inputs[7].value)||0;
+  });
+  saveDBLocal();
+  refreshDropdowns();
+  closeLib();
+  toast('✅ Library saved! All dropdowns updated.');
+}
+
+function delFood(id){
+  if(!confirm('Delete this food from the library?'))return;
+  DB=DB.filter(f=>f.id!==id);
+  fillCatFilter(); renderLib();
+  toast('🗑 Deleted — click Save to confirm.');
+}
+
+function addFood(){
+  const name=gi('nf-name').value.trim();
+  if(!name){toast('⚠ Please enter a food name.');return;}
+  const bq=parseFloat(gi('nf-bq').value);
+  if(!bq||bq<=0){toast('⚠ Please enter a valid Base Qty (e.g. 100).');return;}
+  DB.push({
+    id:Date.now(), name,
+    cat:  gi('nf-cat').value,
+    bq,
+    unit: gi('nf-unit').value,
+    cal:  parseFloat(gi('nf-cal').value)||0,
+    pro:  parseFloat(gi('nf-pro').value)||0,
+    crb:  parseFloat(gi('nf-crb').value)||0,
+    fat:  parseFloat(gi('nf-fat').value)||0,
+  });
+  clearAddForm(); fillCatFilter(); renderLib();
+  toast(`✅ "${name}" added — click Save to update dropdowns.`);
+}
+
+function clearAddForm(){
+  ['nf-name','nf-bq','nf-cal','nf-pro','nf-crb','nf-fat'].forEach(id=>{const e=gi(id);if(e)e.value='';});
+  gi('nf-cat').selectedIndex=0; gi('nf-unit').selectedIndex=0;
+}
+
+// ── HELPERS ────────────────────────────────────────
+function gi(id){ return document.getElementById(id); }
+function fv(id){ return parseFloat(gi(id)?.value)||0; }
+function setText(id,t){ const e=gi(id); if(e)e.textContent=t; }
+function r1(n){ return Math.round(n*10)/10; }
+function fmt(n){ if(!n||n===0)return'0'; return n%1===0?String(n):parseFloat(n.toFixed(1)).toString(); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+let toastT;
+function toast(msg){
+  const e=gi('toast'); e.textContent=msg; e.classList.add('show');
+  clearTimeout(toastT); toastT=setTimeout(()=>e.classList.remove('show'),3200);
+}
+
+// ── PRE-FILL ROW HELPER ────────────────────────────
+function prefill(mealId, idx, foodName, qty, unit, macros){
+  const tbody=gi('tb-'+mealId);
+  if(!tbody)return;
+  const rows=[...tbody.querySelectorAll('tr[data-meal]')];
+  if(idx>=rows.length)return;
+  const tr=rows[idx];
+  const rid=tr.id;
+
+  if(foodName==='__manual__'){
+    tr.dataset.manual='1';
+    if(macros && macros.name) {
+       gi('sel-'+rid).value = macros.name;
+    }
+  } else {
+    const food=DB.find(f=>f.name===foodName);
+    if(food){
+      gi('sel-'+rid).value=food.name;
+      tr.dataset.fid  =food.id;
+      tr.dataset.bq   =food.bq;
+      tr.dataset.bcal =food.cal;
+      tr.dataset.bpro =food.pro;
+      tr.dataset.bcrb =food.crb;
+      tr.dataset.bfat =food.fat;
+    } else {
+      gi('sel-'+rid).value=foodName;
+    }
+  }
+  if(qty!=null){ gi('qty-'+rid).value=qty; }
+  if(unit){ const us=gi('unt-'+rid); [...us.options].forEach(o=>{if(o.value===unit)us.value=unit;}); }
+  if(macros){
+    if(macros.cal!=null) gi('cal-'+rid).value=macros.cal;
+    if(macros.pro!=null) gi('pro-'+rid).value=macros.pro;
+    if(macros.crb!=null) gi('crb-'+rid).value=macros.crb;
+    if(macros.fat!=null) gi('fat-'+rid).value=macros.fat;
+  }
+}
+
+// ── INIT ──────────────────────────────────────────
+function init(){
+  loadDB();
+  document.getElementById('ci-date').value=new Date().toISOString().split('T')[0];
+  renderMeals();
+
+  // Pre-fill client info from PDF
+  gi('ci-name').value='Ramya Kumar';
+  gi('ci-age').value='40 years';
+  gi('ci-wt').value='61.1 kg';
+  gi('ci-ht').value='161 cms';
+
+  // ── Breakfast (from Ramya PDF) ──
+  prefill('B',0,'Multigrain Bread',  2,  'g',  {cal:186.3,pro:6.7, crb:32.6,fat:1.9});
+  prefill('B',1,'Egg Whole Boiled',  1,  'pcs',{cal:70.0, pro:7.0, crb:0.0, fat:4.5});
+  prefill('B',2,'Egg White Only',    2,  'pcs',{cal:30.0, pro:7.0, crb:0.0, fat:0.0});
+  prefill('B',3,'Oil Any Type',      12, 'ml', {cal:108.0,pro:0.0, crb:0.0, fat:12.0});
+  prefill('B',4,'Raw Veggies Mixed', 200,'g',  {cal:72.0, pro:2.0, crb:16.0,fat:0.0});
+  prefill('B',5,'Milk Low Fat Toned',100,'ml', {cal:52.1, pro:3.3, crb:5.0, fat:2.1});
+
+  // ── Lunch ──
+  prefill('L',0,'__manual__',45, 'g', {cal:162.0,pro:4.5, crb:36.0,fat:0.0,name:'Grains (rice/wheat/poha/suji raw)'});
+  prefill('L',1,'__manual__',50, 'g', {cal:152.0,pro:13.0,crb:25.0,fat:0.0,name:'Dal/Chickpeas/Rajma/Moth (raw)'});
+  prefill('L',2,'Curd Dahi Low Fat', 100,'g', {cal:63.0, pro:4.0, crb:5.0, fat:3.0});
+  prefill('L',3,'__manual__',250,'g', {cal:90.0, pro:2.5, crb:20.0,fat:0.0,name:'Veggies (any form cooked)'});
+
+  // ── Snacks ──
+  prefill('S',0,'Makhana Fox Nuts',   25, 'g',  {cal:86.8, pro:2.4,crb:19.3,fat:0.0});
+  prefill('S',1,'Mixed Nuts',         23, 'g',  {cal:145.3,pro:4.8,crb:5.2, fat:11.7});
+  prefill('S',2,'Sprouted Moong',     50, 'g',  {cal:35.0, pro:3.5,crb:6.2, fat:0.2});
+  prefill('S',3,'Milk Low Fat Toned', 100,'ml', {cal:52.1, pro:3.3,crb:5.0, fat:2.1});
+
+  // ── Dinner ──
+  prefill('D',0,'Quinoa Raw',     70, 'g',  {cal:257.6,pro:9.8, crb:44.8,fat:4.2});
+  prefill('D',1,'Salad Green',   100, 'g',  {cal:20.0, pro:1.0, crb:4.0, fat:0.2});
+  prefill('D',2,'Egg White Only',  2, 'pcs',{cal:30.0, pro:7.0, crb:0.0, fat:0.0});
+  prefill('D',3,'Low Fat Paneer',100, 'g',  {cal:196.0,pro:20.0,crb:3.0, fat:10.0});
+  prefill('D',4,'Soya Chunks Raw', 25,'g',  {cal:111.5,pro:9.1, crb:7.6, fat:5.0});
+
+  calcAll();
+}
+
+init();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(reg => console.log('SW registered'))
+      .catch(err => console.log('SW ref error', err));
+  });
+}
+</script>
+</body>
+</html>
